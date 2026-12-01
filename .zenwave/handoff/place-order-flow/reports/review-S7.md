@@ -1,0 +1,24 @@
+VERDICT: PASS
+SLICE: S7   RANGE: 22e0ae2..d62d4c7 (T-70 = cc8896d, merge d62d4c7)
+SUITE: export JAVA_HOME=~/.sdkman/candidates/java/current; mvn -q verify -Dmaven.test.failure.ignore=true → surefire 139 tests, 3 errors; failsafe 42 tests, 0 failures; no flaky. The 3 errors are all outside S7 and already known:
+  - PaymentsProcessingServiceTest.voidPaymentFromFailedTest: InvalidStateTransitionException 'voidPayment' not allowed from FAILED (T-56, S3)
+  - PaymentsProcessingServiceTest.voidPaymentFromAuthorizationRequestedTest: same, from AUTHORIZATION_REQUESTED (T-56, S3)
+  - PlaceOrderFlowTest.orderCancelled_paymentCaptureFailedToOrderCancelledNotificationSent: ConditionTimeoutException, expected SCHEDULED but was CANCELLED (T-60 vs old assertion, T-61)
+  The new test notificationFailed_startCheckoutToNotificationDeliveryFailed passes (3.7 s).
+  The suite is not green, but only because of these failures from other slices. PASS follows the S8 precedent; by the strict rule of the skill this is FIX until T-56/T-61 land.
+BASELINE: untouched (git diff --stat on *.zfl *.zdl *openapi*.yml *asyncapi*.yml src/test/resources/data* is empty; the models live in sibling repos and the range does not touch them)
+
+MODEL AXIS
+- SHOULD FIX  T-70 src/test/java/com/arcadiaeditions/PlaceOrderFlowTest.java:884-956  The test takes the wrong branch. The slice path is "OrderCancelled > sendOrderCancelledNotification[failed] > NotificationDeliveryFailed" (place-order-flow.zfl:328-333), and T-70 names zfl:322-345 and ORD-015 (the cancellation e-mail FAILED). The test instead places a happy-path order with a @fail.invalid e-mail, so it runs PaymentCaptured > sendOrderConfirmation[failed] (zfl:207-212, type ORDER_CONFIRMATION). The end notificationFailed (zfl:337-345) is proven, but through another command. No flow test covers OrderCancelled reaching NotificationDeliveryFailed of type ORDER_CANCELLED; only the unit test covers it (NotificationsConsumerServiceTest.java:340). The board is the cause: T-70's text asks for paymentCapturedAt and sold +1, which is the confirmation branch (Kotlin T-87), and that contradicts the slice path. The orchestrator should either add a cancelled-branch flow test (e.g. pm_decline + @fail.invalid → NotificationDeliveryFailed type ORDER_CANCELLED, order CANCELLED, reservation RELEASED, counters unchanged) or change the board's path and model lines to zfl:207-212.
+- NOTE  T-70 PlaceOrderFlowTest.java:884  A fresh order instead of ORD-015 is right for a flow test. Every flow test in the class places its own order through POST start-checkout. ORD-015 (NOT-004 already FAILED) is the redelivery fixture and is used by NotificationsConsumerServiceTest.java:347-357. The board's "test data: ORD-015" only works as the source of the @fail.invalid trigger.
+- NOTE  T-70 PlaceOrderFlowTest.java:919-956  The test bites, judged by reading. It fails if the listener never emits NotificationDeliveryFailed (the wait times out), if the type is wrong (:926), if the event is not mapped from the input (:925, :927), if the stored Notification is not FAILED or has another notificationId (:932-936), or if the failed delivery disturbs order, payment, fulfillment, reservation or stock (:938-954). It only passed on its first run because the behavior was already there. No assertion only proves the stand-in: reason "mailbox_unavailable" is rightly left out.
+- NOTE  T-70 PlaceOrderFlowTest.java:946  paymentCapturedAt is only checked isNotNull. The completed test checks isEqualTo(payment.capturedAt) (:285-291). The task says "set", so this is met, but weaker than the code next to it.
+- NOTE  T-70 PlaceOrderFlowTest.java:919-956  Nothing asserts that no OrderConfirmationSent is published for this order ("exactly one event per outcome"). The unit test covers this (NotificationsConsumerServiceTest.java:307-310, events hasSize(1)); the flow test does not.
+
+STANDARDS AXIS
+- SHOULD FIX  PlaceOrderFlowTest.java:885-886  The comment is misleading. It cites "place-order-flow.zfl:322-345" and "data.sql ORD-015", but the test runs zfl:207-212 (sendOrderConfirmation failed) on a fresh order. The other flow tests cite the lines they actually run.
+- SHOULD FIX  PlaceOrderFlowTest.java:68-87  The class javadoc lists every end with its event chain and ZFL lines (completed, stockGone, every orderCancelled variant). End "notificationFailed" was not added, which breaks that convention.
+- NOTE  cc8896d  The commit has the AI-Agent, AI-Model and AI-Orchestrator trailers and is test-only (one file, +76). No generated file is touched.
+
+PROPOSALS: none. The gap between the slice path and the T-70 text is a board issue for the orchestrator, not a model gap.
+NOT CHECKED: no mutation run (the tree is read-only), so "does it bite" is judged by reading. Not checked whether the Kotlin T-87 board has the same path/text mismatch.

@@ -1,0 +1,79 @@
+# place-order-flow AFK log (baseline/place-order-flow-4)
+
+- 2026-11-19 setup: integration worktree afk/place-order-flow at f57c213
+- 2026-11-19 S1 base: f57c213; S3 base: f57c213
+- 2026-11-19 T-48 -> claude-opus (advanced), clone .zenwave/work/T-48
+- 2026-11-19 T-49 -> claude-sonnet (bounded), clone .zenwave/work/T-49
+- 2026-11-19 T-57 -> claude-sonnet (mechanical), clone .zenwave/work/T-57
+- 2026-11-19 T-57 merged (claude-sonnet; test-only: behavior already present, 11/11 InventoryServiceTest re-run green)
+- 2026-11-19 T-49 merged (claude-sonnet; FulfillmentShippingServiceTest 9/9 re-run green)
+- 2026-11-19 T-50 -> claude-sonnet (bounded); T-58 -> claude-sonnet (bounded)
+- 2026-11-19 T-58 merged (claude-sonnet; red verified by orchestrator, NotificationsConsumerServiceTest 16/16)
+- 2026-11-19 T-50 merged (claude-sonnet; FulfillmentShippingServiceTest 11/11; PaymentNotCapturedException, no REST exposure of markReadyToShip)
+- 2026-11-19 T-48 merged (claude-opus; PaymentsProcessingServiceTest 32/34, the 2 known baseline failures -> T-56). For S1 review: JPA REQUIRES_NEW commit + later outer save not covered by in-memory tests
+- 2026-11-19 T-51 -> claude-opus (advanced); T-52 -> claude-sonnet (bounded); T-60 -> claude-sonnet (bounded)
+- 2026-11-19 S2 base: cca258f; S4 base: same
+- 2026-11-19 T-60 merged (claude-sonnet; FulfillmentShippingServiceTest 16/16)
+- 2026-11-19 T-66 -> claude-sonnet (bounded); S6 base: cfab173
+- 2026-11-19 T-52 sent back (fix1): interim PaymentRetried branch of authorizePayment must increment attemptCount, else endless retry loop until T-54
+- 2026-11-19 T-66 merged (claude-sonnet; InventoryServiceTest 13/13; NOT_HELD when no RESERVED/CONFIRMED line, per board)
+- 2026-11-19 T-67 -> claude-sonnet (bounded)
+- 2026-11-19 T-67 merged (claude-sonnet; OrdersCheckoutServiceTest 13/13)
+- 2026-11-19 T-52 fix1 ok (loop ends); fix2: update PlaceOrderFlowTest PaymentRetried.attemptCount assertions to new semantics (orchestrator decision: consequence of ZDL 138-145)
+- 2026-11-19 T-71 -> claude-sonnet (mechanical); S8 base: d89566d
+- 2026-11-19 T-51 merged (claude-opus; PlaceOrderFlowTest 7/7 re-run 89 s). S1 complete at e749771
+- 2026-11-19 T-52 merged (claude-sonnet, 2 fix rounds; interim PaymentRetried branch increments attempt until T-54)
+- 2026-11-19 review S1 -> claude-opus (fresh context; S1 had opus tasks), clone .zenwave/work/review-S1 at e749771
+- 2026-11-19 T-53 -> claude-opus (advanced)
+- 2026-11-19 T-71 merged (claude-sonnet; ApiControllerTest 5/5, ApiIntegrationTest 7/7; 400 field key keeps the translator's object-name prefix). S8 complete
+- 2026-11-19 T-70 -> claude-sonnet (bounded); S7 base: 22e0ae2
+- 2026-11-20 review S1 PASS (claude-opus). Suite: 121 unit/3 err (2 known T-56 + PlaceOrderFlowTest.orderCancelled_paymentCaptureFailed... expects SCHEDULED, T-60 now CANCELs; T-61 rewrites it), 40 IT ok. P-03 opened (stranded AUTHORIZATION_REQUESTED), no task blocked
+- 2026-11-20 review S8 -> claude-opus (T-71 by sonnet), clone review-S8 at 22e0ae2
+- 2026-11-20 T-53 merged (claude-opus; PaymentsProcessingServiceTest 49/51, 2 known T-56; mutation of stale-merge bug verified by worker)
+- 2026-11-20 T-70 merged (claude-sonnet; test-only, passed first run). S7 complete at d62d4c7
+- 2026-11-20 T-54 -> claude-sonnet (mechanical; remove interim branch and the retry-delay sleep); review S7 -> claude-opus
+- 2026-11-20 review S8 PASS (claude-opus). Accepted PASS with suite red outside scope (exit requires green suite anyway). Rejected optional NOTE (stronger orderId assert): not a defect, contract only types it
+- 2026-11-20 T-54 merged (claude-sonnet; PaymentsProcessingServiceTest 48/50 + 2 known, SharedConfigTest 4/4, retry flow tests 2/2 by worker; retry-delay removed)
+- 2026-11-20 review S7 (claude-opus): PASS but SHOULD FIX accepted: T-70 tests the confirmation branch, not the slice's cancelled branch (board text cause) -> T-72 (fixes review-S7), blocked by T-55 (same test file). Comment/javadoc findings folded into T-72; NOTEs on capturedAt equality and no OrderConfirmationSent folded too
+- 2026-11-20 T-55 -> claude-opus (advanced); T-56 -> claude-sonnet (bounded); S3 base f57c213 (T-57, T-58 merged earlier)
+- 2026-11-20 T-56 merged (claude-sonnet; PaymentsProcessingServiceTest 52/52, baseline failures fixed; refusal reason void_rejected, VoidRequest gets paymentMethodId)
+- 2026-11-20 T-62 -> claude-sonnet (bounded); S5 base: 5d93296. Flow-test tasks (T-55, T-59, T-61, T-72, T-65, T-69) serialized: same file PlaceOrderFlowTest
+- 2026-11-20 T-62 merged (claude-sonnet; PaymentsProcessingServiceTest 54/54)
+- 2026-11-20 T-63 -> claude-opus (advanced); T-68 -> claude-sonnet (mechanical)
+- 2026-11-20 T-68 merged (claude-sonnet; test-only, behavior already wired; PaymentsProcessingServiceTest 55/55)
+- 2026-11-20 T-55 merged (claude-opus; PlaceOrderFlowTest 9/10 re-run, 1 known T-61). S2 complete at 124bcb6
+- 2026-11-20 T-63 merged (claude-opus; InventoryServiceTest 17/17, ModularityTest 2/2; inventory calls PaymentsProcessingService.getPaymentStatus)
+- 2026-11-20 review S2 -> claude-opus (fresh); T-64 -> claude-opus (advanced); T-59 -> claude-opus (advanced)
+- 2026-11-20 T-59 merged (claude-opus; new flow test re-run green). S3 tasks done, but T-73 added
+- 2026-11-20 T-64 merged (claude-opus; InventoryServiceTest 21/21, Modularity 2/2, JMolecules 4/4; timer off in test profile; findAll scan accepted for demo)
+- 2026-11-20 review S2 PASS (claude-opus). NOTEs not taken: unchanged save in retried branch (harmless), spotless (not enforced), concurrent PaymentRetried @Version error path (one attempt either way)
+- 2026-11-20 T-73 added to S3 (orchestrator: fixture ORD-025/026 failure_reason = void input reason; T-56 stores provider reason) -> claude-sonnet; T-61 -> claude-sonnet (bounded)
+- 2026-11-20 overlay: Reservation expiry decision marked superseded (T-63/T-64)
+- 2026-11-20 T-61 merged (claude-sonnet; PlaceOrderFlowTest 11/11, suite red test fixed). S4 complete at f1d12bf
+- 2026-11-20 review S4 -> claude-opus; T-72 -> claude-sonnet (bounded, fixes review-S7)
+- 2026-11-20 S4 base: cca258f (logged as same as S2)
+- 2026-11-20 T-73 merged (claude-sonnet; PaymentsProcessingServiceTest 55/55). S3 complete at 39186c9; review queued
+- 2026-11-20 T-65 -> claude-opus (advanced)
+- 2026-11-20 T-72 merged (claude-sonnet). Integration PlaceOrderFlowTest 11/12: failure from T-73 (stray assertion in capture-failed test; T-73 ran only one method, orchestrator checked only PaymentsProcessingServiceTest: lesson, run the whole flow class for any task touching it). S7 complete
+- 2026-11-20 review S4 PASS with 3 SHOULD FIX accepted + T-73 regression -> T-74 (claude-sonnet). NOTE ensureCanCancelFulfillment after filter rejected: harmless, keeps generated guard. NOTE firmer cancelled-once count accepted into T-74
+- 2026-11-20 reviews S3 and S7 (re-review) wait for T-74 (suite red until then)
+- 2026-11-20 T-74 merged (claude-sonnet; PlaceOrderFlowTest 12/12, FulfillmentShippingServiceTest 16/16; branch green again)
+- 2026-11-20 review S3 -> claude-opus; review S4 fix round -> claude-opus; both at 794a860
+- 2026-11-20 T-65 merged (claude-opus; PlaceOrderFlowReservationExpiredTest 2/2 on integration). S5 complete at 18db72e
+- 2026-11-20 review S3 PASS (notes only: dropped ensureCanVoidPayment guard, missing test comments; not taken). review S4-fix1 PASS (T-74 verified)
+- 2026-11-20 T-69 -> claude-opus; review S5 -> claude-opus (fresh); review S7-fix1 -> claude-opus; at 18db72e
+- 2026-11-20 review S7-fix1 PASS (claude-opus; suite 157+42 green). NOTEs not taken: recorder rename (polish), fewer asserts than decline test (path proven there)
+- 2026-11-20 review S5 PASS (claude-opus; suite 157+42 green). SHOULD FIX (scheduler findAll scan) not turned into an AFK task: fix needs a finder in a Protected *Repository + in-memory twin -> asked the person. Board T-62 model pointer fixed to zdl:166-167. NOTEs (repeat polling of STARTED orders ~P-03, no cross-instance lock, FQNs) not taken
+- 2026-11-20 T-69 merged (claude-opus; flow classes 5/5 + 12/12). All 27 tasks [x]. S6 complete at 9ee0082; review S6 -> claude-opus (fresh)
+- 2026-11-20 person: P-03 decided A (accept); S5 timer findAll scan accepted for the demo
+- 2026-11-20 review S6 (claude-opus) stopped: 5-hour limit, resets 04:00 Europe/Madrid -> quota.md; review S6 rerouted to claude-sonnet (fallback of the review row; sonnet implemented T-66..T-68, noted)
+- 2026-11-20 review S6 PASS (claude-sonnet fallback; suite 160+42 green) with 2 SHOULD FIX accepted -> T-75 (claude-sonnet; opus out). NOTE import order folded in; other NOTEs (T-66 wording vs ZFL comment, ORD-022 stays CREATED fixture artifact) not taken
+- 2026-11-20 T-75 merged (claude-sonnet; 13+5+12 green, mutations shown). Possible flake: PlaceOrderFlowTest.retryLoop_stale* (T-55) timed out once in T-75's runs
+- 2026-11-20 review S6-fix1 -> claude-sonnet (opus out) at 91beb15
+- 2026-11-20 review S6-fix1 PASS (claude-sonnet; 160+42 green, retryLoop_stale passed). NOTE theoretical orElseThrow flake not taken. All slices reviewed
+- 2026-11-20 exit check (tasks check mode) -> claude-sonnet in clone check at 2dc4520
+- 2026-11-20 exit check (claude-sonnet): 1 gap -> T-76 (flow test notificationFailed stock-unavailable branch), put in S8 (S7 had 2 reviews) -> claude-sonnet
+- 2026-11-20 T-76 merged (claude-sonnet; PlaceOrderFlowTest 13/13, mutation shown). review S8 round 2 at 0cd7d5d
+- 2026-11-20 13:29 opus quota reset passed; review S8 r2 -> claude-opus
+- 2026-11-20 review S8 r2 PASS (claude-opus; 161+42 green; NOTEs optional: 409 orderId equality, Payment/Fulfillment absence symmetry; not taken)
+- 2026-11-20 EXIT: 29/29 tasks [x], 8/8 slices reviewed, suite green, no open proposal; board archived docs/tasks/place-order-flow-baseline-4.md
