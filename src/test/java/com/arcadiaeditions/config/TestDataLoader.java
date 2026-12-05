@@ -1,23 +1,18 @@
 package com.arcadiaeditions.config;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 public class TestDataLoader {
 
     private List<? extends Class<?>> jpaManagedTypes;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
-    {
-        objectMapper.registerModule(new JavaTimeModule());
-    }
+    private final JsonMapper objectMapper = JsonMapper.builder().build();
 
     public TestDataLoader(List<? extends Class<?>> jpaManagedTypes) {
         this.jpaManagedTypes = jpaManagedTypes;
@@ -51,7 +46,7 @@ public class TestDataLoader {
     public <T> T read(Class<T> type, String json) {
         try {
             return objectMapper.readValue(json, type);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("Error reading json test data for " + type.getName(), e);
         }
     }
